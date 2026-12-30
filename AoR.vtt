@@ -1,0 +1,110 @@
+WEBVTT
+
+00:00:00.570 --> 00:00:04.560
+How do you find a better prompt?
+
+00:00:04.640 --> 00:00:08.780
+Imagine you can afford just one more batch of tests.
+
+00:00:08.860 --> 00:00:11.180
+Do you try a new instruction,
+
+00:00:11.260 --> 00:00:14.660
+or give a promising one a second look?
+
+00:00:14.740 --> 00:00:17.400
+That choice is at the heart of our method,
+
+00:00:17.480 --> 00:00:20.120
+Admit or Revisit.
+
+00:00:20.200 --> 00:00:22.930
+We keep the language model frozen
+
+00:00:23.010 --> 00:00:26.150
+and edit the instructions it follows.
+
+00:00:26.230 --> 00:00:29.290
+Each prompt tells the model how to frame a problem,
+
+00:00:29.370 --> 00:00:32.020
+solve it, and check the answer.
+
+00:00:32.100 --> 00:00:34.960
+For example, instead of saying, “Check your answer,”
+
+00:00:35.040 --> 00:00:40.110
+we can ask the model to plug each solution back into the equation.
+
+00:00:40.190 --> 00:00:42.290
+A new prompt gives us two things.
+
+00:00:42.370 --> 00:00:45.750
+Another option, and evidence about its quality.
+
+00:00:45.830 --> 00:00:47.400
+When we revisit a prompt,
+
+00:00:47.480 --> 00:00:50.150
+we learn more about an option we already have.
+
+00:00:50.230 --> 00:00:52.260
+We compare the expected improvement
+
+00:00:52.340 --> 00:00:55.510
+in our best estimate per unit of cost.
+
+00:00:55.590 --> 00:00:57.460
+Finally, we test the top candidates
+
+00:00:57.540 --> 00:01:00.200
+and pass the winner to the next stage.
+
+00:01:00.280 --> 00:01:03.690
+We tested the full system on three math benchmarks,
+
+00:01:03.770 --> 00:01:06.060
+across three model sizes.
+
+00:01:06.140 --> 00:01:07.880
+Averaged over five seeds,
+
+00:01:07.960 --> 00:01:10.540
+it ranked first on eight of nine comparisons,
+
+00:01:10.620 --> 00:01:12.300
+and tied on the ninth.
+
+00:01:12.380 --> 00:01:14.470
+The largest gain over GEPA
+
+00:01:14.550 --> 00:01:16.500
+came on the four billion parameter model.
+
+00:01:16.580 --> 00:01:20.130
+A difference of just over seven percentage points.
+
+00:01:20.210 --> 00:01:21.960
+But when do revisits help?
+
+00:01:22.040 --> 00:01:24.440
+In simulations where strong prompts were rare,
+
+00:01:24.520 --> 00:01:26.200
+the prior mattered.
+
+00:01:26.280 --> 00:01:29.190
+Matching it to the candidate population
+
+00:01:29.270 --> 00:01:32.200
+nearly erased the cost of revisiting.
+
+00:01:32.280 --> 00:01:33.970
+With a direct posterior selection,
+
+00:01:34.050 --> 00:01:36.310
+revisits even improved accuracy.
+
+00:01:36.390 --> 00:01:39.640
+How you choose the winner changes how you should search.
+

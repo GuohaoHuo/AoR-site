@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Admit or Revisit? How Priors Shape Prompt Search</title>
+<meta name="description" content="Explore AoR, a prompt optimizer that weighs the value of testing a new instruction against learning more about a previous one. Watch the film, try the scheduler, and inspect results across three math benchmarks.">
+<meta name="theme-color" content="#061324">
+<meta property="og:title" content="Admit or Revisit? How Priors Shape Prompt Search">
+<meta property="og:type" content="article">
+<meta property="og:description" content="An interactive guide to AoR, its search decisions and its performance on three math benchmarks.">
+<meta property="og:image" content="poster.jpg">
+<meta name="citation_title" content="Admit or Revisit? How Priors Shape Prompt Search">
+<meta name="citation_author" content="Guohao Huo">
+<meta name="citation_author" content="Zhixing Wang">
+<meta name="citation_author" content="Yimeng Zhong">
+<meta name="citation_author" content="Zitong Wang">
+<meta name="citation_author" content="Mingju Gao">
+<meta name="citation_author" content="Sizhe Liang">
+<meta name="citation_author" content="Yutao Yue">
+<meta name="citation_author" content="Jintai Chen">
+<meta name="citation_author" content="Hao Tang">
+<meta name="citation_pdf_url" content="AoR.pdf">
+<link rel="icon" type="image/png" href="aor.png">
+<link rel="stylesheet" href="style.css">
+<noscript>
+  <style>
+  .branch-map,#export,#experiment,.macro-report,#metrics,.prior-intro,#blocks,#menu-button,#copy,.actions a.secondary,#motion{display:none}
+  .split-hero,.contrast{grid-template-columns:1fr}
+  .mast nav{display:flex;flex-wrap:wrap}.mast{flex-wrap:wrap}
+  </style>
+</noscript>
+<script src="main.js" defer></script>
+<script src="paths.js" defer></script>
+</head>
+<body id="top">
+<svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="icon-paper" viewBox="0 0 24 24"><path d="M14.3 2.5H6A1.5 1.5 0 0 0 4.5 4v16c0 .8.7 1.5 1.5 1.5h12c.8 0 1.5-.7 1.5-1.5V7.7zM14 3v5h5m-11 5h8m-8 4h5"/></symbol>
+  <symbol id="icon-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4a1 1 0 0 1 1.5-.87l13 8a1 1 0 0 1 0 1.74l-13 8A1 1 0 0 1 6 20Z"/></symbol>
+  <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+  <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M4 16V5a2 2 0 0 1 2-2h9"/></symbol>
+  <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M2.5 8h19m-19 8h19"/></symbol>
+  <symbol id="icon-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+  <symbol id="icon-pause" viewBox="0 0 24 24"><path stroke-width="3.5" d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="icon-replay" viewBox="0 0 24 24"><path d="M3 5v6h6M4 10a8.5 8.5 0 1 1 2 8"/></symbol>
+</svg>
+<a class="skip" href="#overview">Skip to content</a>
+<header class="masthead">
+  <div class="wrap mast">
+    <a href="#top" class="wordmark" aria-label="AoR home"><img alt="" src="aor.png" width="36" height="35">AoR</a>
+    <nav aria-label="Main navigation" id="nav">
+      <a href="#film">Video</a>
+      <a href="#method">Method</a>
+      <a href="#evidence">Results</a>
+      <a href="#materials">Resources</a>
+      <a href="#citation">Cite</a>
+    </nav>
+    <a class="paper-link" href="AoR.pdf" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#icon-paper"/></svg>Read paper<svg aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+    <button type="button" id="menu-button" aria-controls="nav" aria-expanded="false" aria-label="Open navigation"><svg aria-hidden="true"><use href="#icon-menu"/></svg></button>
+  </div>
+</header>
+<main id="overview">
+<section class="hero">
+  <div class="wrap">
+    <div class="split-hero">
+      <div class="headline">
+        <h1>Admit or Revisit? <span>How Priors Shape Prompt Search</span></h1>
+        <p>AoR decides when to test a new prompt and when to revisit one. Under each method’s own search protocol, AoR <a href="#evidence">led eight of nine math comparisons</a> and tied the ninth.</p>
+        <div class="actions">
+          <a href="#film" id="watch" class="primary"><svg aria-hidden="true"><use href="#icon-play"/></svg>Watch video <span>1:40</span></a>
+          <a href="#experiment" class="secondary">Try the scheduler <svg aria-hidden="true" class="down"><use href="#icon-arrow"/></svg></a>
+        </div>
+      </div>
+      <figure class="branch-map" aria-label="Two possible uses of the next evaluation batch">
+        <canvas width="1240" height="960" id="routes" aria-hidden="true"></canvas>
+        <div class="branch-title new"><strong>Admit</strong><span>Test a new prompt</span></div>
+        <div class="branch-title again"><strong>Revisit</strong><span>Refine an estimate</span></div>
+        <button type="button" id="motion" aria-label="Pause animation" title="Pause animation"><svg aria-hidden="true"><use href="#icon-pause"/></svg></button>
+      </figure>
+    </div>
+    <div class="credits">
+      <div class="authors">
+        <span>Guohao Huo<sup>1,2,*,†</sup></span>
+        <span>Zhixing Wang<sup>1,3,*</sup></span>
+        <span>Yimeng Zhong<sup>2,*</sup></span>
+        <span>Zitong Wang<sup>4</sup></span>
+        <span>Mingju Gao<sup>1</sup></span>
+        <span>Sizhe Liang<sup>2</sup></span>
+        <span>Yutao Yue<sup>2</sup></span>
+        <span>Jintai Chen<sup>2</sup></span>
+        <span>Hao Tang<sup>1,‡</sup></span>
+      </div>
+      <div class="roles"><span>* Equal contribution</span><span>† Project lead</span><span>‡ Corresponding author</span></div>
+      <div class="institutions">
+        <figure><sup>1</sup><img src="pku.png" width="150" height="42" alt="Peking University (PKU)"></figure>
+        <figure><sup>2</sup><img src="hkust-gz.png" width="229" height="44" alt="The Hong Kong University of Science and Technology (Guangzhou)"></figure>
+        <figure><sup>3</sup><img src="um.png" width="160" height="47" alt="Universiti Malaya (UM)"></figure>
+        <figure><sup>4</sup><img src="uestc.png" width="200" height="45" alt="University of Electronic Science and Technology of China (UESTC)"></figure>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="film" class="film">
+  <div class="wrap screen">
+    <div class="film-intro">
+      <h2>Inside AoR</h2>
+      <p>Adding a prompt can raise the best estimated accuracy before the solver answers a single question. See why this matters when the budget is tight.</p>
+      <a class="small-link" href="AoR.mp4" download><svg aria-hidden="true"><use href="#icon-download"/></svg>Download video</a>
+    </div>
+    <div class="player">
+      <video width="1920" height="1080" id="video" controls playsinline preload="none" poster="poster.jpg" aria-label="Admit or Revisit? Video overview with English narration">
+        <source src="AoR.mp4" type='video/mp4; codecs="avc1.640028, mp4a.40.2"'>
+        <source src="AoR.webm" type="video/webm">
+        <track label="English" kind="captions" srclang="en" src="AoR.vtt">
+        <a href="AoR.mp4">Open the video file</a>
+      </video>
+      <div class="chapters" hidden role="group" aria-label="Play video chapter">
+        <button type="button" data-time="0"><span>0:00</span>Motivation</button>
+        <button type="button" data-time="20"><span>0:20</span>Architecture</button>
+        <button type="button" data-time="40"><span>0:40</span>Decision rule</button>
+        <button type="button" data-time="60"><span>1:00</span>Benchmarks</button>
+        <button type="button" data-time="80"><span>1:20</span>Revisit effects</button>
+      </div>
+      <p id="video-error" hidden>Playback is unavailable in this browser. <a href="AoR.mp4" download>Download the MP4</a> or <a href="AoR.vtt">read the captions</a>.</p>
+    </div>
+  </div>
+</section>
+<section id="method" class="paper-bg">
+  <div class="wrap section">
+    <div class="section-intro">
+      <h2>One stage of prompt search</h2>
+      <p>AoR keeps the language model frozen. It changes the instruction for how to formulate a problem, derive a solution, or verify an answer.</p>
+    </div>
+    <div class="walkthrough">
+      <div class="stage-list" role="group" aria-label="Search steps">
+        <button type="button" data-step="0" aria-pressed="true" aria-controls="stage-art"><span>1</span><strong>Choose what to edit</strong></button>
+        <p>Pick one or two fields of the current instruction. A proposal can change those fields while keeping the others intact.</p>
+        <button type="button" data-step="1" aria-pressed="false" aria-controls="stage-art"><span>2</span><strong>Allocate the next batch</strong></button>
+        <p>Admit a new edit or retest a previous one. Rank the available actions by the expected rise in the best posterior mean per unit of cost.</p>
+        <button type="button" data-step="2" aria-pressed="false" aria-controls="stage-art"><span>3</span><strong>Validate and pass on</strong></button>
+        <p>Shortlist promising edits. Compare them with the current instruction on separate validation problems and carry the winner to the next stage.</p>
+      </div>
+      <div id="stage-art" class="stage-art" data-state="0" aria-live="polite">
+        <figure class="stage-figure">
+          <div class="stage-mark">Example edit</div>
+          <div class="prompt-sheet">
+            <div><b>P</b><span>Formulate the problem</span></div>
+            <div><b>M</b><span>Derive the solution</span></div>
+            <div class="edited"><b>V</b><span><s>Check the answer.</s><strong>Substitute each root into the original equation.</strong></span></div>
+          </div>
+          <figcaption>Only the verification field changes.</figcaption>
+        </figure>
+        <figure class="stage-figure" hidden>
+          <div class="stage-mark">Search actions</div>
+          <svg class="diagram" viewBox="0 0 410 210" role="img" aria-label="A root prompt branches to two candidates. The scheduler can extend the tree with another candidate or revisit an existing one.">
+            <g class="wire"><path d="M44 104C115 104 84 33 158 33M44 104H158M44 104C119 104 88 176 158 176M158 104C206 104 201 52 255 52" /><path class="mint" d="M158 104C206 104 212 126 255 126" stroke-dasharray="5 5"/><path class="amber" d="M177 174C223 221 223 139 177 173M184 162l-7 11 14 2" /></g>
+            <g class="node"><circle cx="44" cy="104" r="12"/><circle cx="158" cy="33" r="12"/><circle cx="158" cy="104" r="12"/><circle cx="158" cy="176" r="12" class="amber"/><circle cx="255" cy="52" r="12"/><circle cx="255" cy="126" r="13" class="mint"/></g>
+            <g class="stage-text"><text x="44" y="146" text-anchor="middle">Root</text><text x="280" y="132" class="mint">Admit</text><text x="224" y="184" class="amber">Revisit</text></g>
+          </svg>
+          <figcaption>New edits can take 32, 64, or 128 problems. A revisit takes 32.</figcaption>
+        </figure>
+        <figure class="stage-figure" hidden>
+          <div class="stage-mark">Validation</div>
+          <svg class="diagram" viewBox="0 0 410 210" role="img" aria-label="Three shortlisted edits and the incumbent are compared. One validation winner passes to the next stage.">
+            <g class="wire"><path d="M48 27H136Q170 27 191 105M48 79H140Q168 79 191 105M48 131H140Q168 131 191 105M48 183H136Q170 183 191 105M191 105H367"/><path class="mint" d="M48 131H140Q168 131 191 105H367M356 94l11 11-11 11" /></g>
+            <g class="node"><circle cx="48" cy="27" r="12"/><circle cx="48" cy="79" r="12"/><circle cx="48" cy="131" r="12" class="mint"/><circle cx="48" cy="183" r="12"/></g>
+            <g class="stage-text"><text x="88" y="16" text-anchor="middle">Root</text><text x="220" y="91" class="mint">Winner</text><text x="317" y="138" text-anchor="middle">Next stage</text></g>
+          </svg>
+          <figcaption>The winner becomes the starting point for another edit.</figcaption>
+        </figure>
+      </div>
+    </div>
+    <a class="small-link source" href="AoR.pdf#page=3" target="_blank" rel="noopener">See the original schematic in Figure 2 <svg aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+    <div id="experiment" class="experiment">
+      <div class="controls">
+        <h3>Try the scheduler</h3>
+        <fieldset class="choices" id="factors">
+          <legend class="sr">Choose which input to change</legend>
+          <label><input type="radio" name="factor" value="0" checked><span>Vary evidence</span></label>
+          <label><input type="radio" name="factor" value="1"><span>Vary the prior</span></label>
+        </fieldset>
+        <div class="input-mode" id="evidence-mode">
+        <p>Imagine one solver testing two prompts on 32 questions each. Give both the same score and see how AoR spends its next batch.</p>
+        <div class="slider-title"><label for="wins">Correct answers per prompt</label><output for="wins" id="count">6 / 32</output></div>
+        <input type="range" name="wins" id="wins" min="0" max="32" step="1" value="6">
+        <div class="presets" aria-label="Example scores"><button type="button" data-wins="6" aria-pressed="true">6 correct</button><button type="button" data-wins="16" aria-pressed="false">16 correct</button><button type="button" data-wins="26" aria-pressed="false">26 correct</button></div>
+        <details><summary>Assumptions and calculation</summary>
+          <p>This synthetic example uses independent uniform Beta priors and 64 remaining evaluations. Only the edit can be revisited. A proposal adds 8 units to the planning cost. The stage budget counts only questions answered.</p>
+          <p>For each possible number of correct answers in the next batch, we compute the rise in the best posterior mean, average over the beta-binomial probabilities and divide by planning cost. Each displayed score is multiplied by 1,000. Under these assumptions, admission alone rules out revisits when the best posterior mean is below 46.32%. This is a sufficient condition.</p>
+          <a class="source small-link" href="AoR.pdf#page=3" target="_blank" rel="noopener">Read the decision rule <svg aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+        </details>
+        </div>
+        <div class="input-mode" id="prior-mode" hidden>
+          <p>The starting prompt has a known accuracy of 16%. Its first edit solved 5 of 32 problems. Keep the prior mean at 16% and vary how tightly the prior concentrates around it.</p>
+          <div class="slider-title"><label for="concentration">Prior concentration</label><output for="concentration" id="strength">2</output></div>
+          <input type="range" name="concentration" id="concentration" min="1" max="9" step="1" value="1">
+          <div class="presets" aria-label="Example concentrations"><button type="button" data-power="1" aria-pressed="true">2</button><button type="button" data-power="5" aria-pressed="false">32</button><button type="button" data-power="9" aria-pressed="false">512</button></div>
+          <details>
+            <summary>Assumptions and calculation</summary>
+            <p>This simulation starts with a budget of 1,920. The first edit used 40 units, leaving 1,880. Each new edit costs 8 units in addition to its batch. The slider doubles the Beta prior concentration with each step.</p>
+            <p>AoR averages the gain in the best available estimate over the beta-binomial count distribution, then divides by the cost. For a revisit, the starting prompt remains an option even if the edit’s score falls.</p>
+            <a class="source small-link" href="AoR.pdf#page=18" target="_blank" rel="noopener">See the calculation in Appendix G <svg aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+          </details>
+        </div>
+      </div>
+      <div class="decision">
+        <div class="selected" role="status">
+          <h4 id="decision-title">Admit a new prompt</h4>
+          <p id="decision-copy"></p>
+        </div>
+        <table class="scores">
+          <caption id="score-label">Gain per unit of cost × 1,000</caption>
+          <tbody id="score-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="evidence" class="results">
+  <div class="wrap section">
+    <div class="section-intro">
+      <h2>Across three solvers</h2>
+      <p>AoR ranked first on eight solver–task pairs and tied on the ninth. Its five-seed macro-average led on every solver under each method’s own search protocol.</p>
+    </div>
+    <fieldset class="choices" id="metrics">
+      <legend class="sr">Choose a benchmark or the macro-average</legend>
+      <label><input type="radio" name="metric" value="3" checked><span>Macro-average</span></label>
+      <label><input type="radio" name="metric" value="0"><span>DeepMath</span></label>
+      <label><input type="radio" name="metric" value="1"><span>OlympiadBench</span></label>
+      <label><input type="radio" name="metric" value="2"><span>LiveBench-Math</span></label>
+    </fieldset>
+    <noscript><p>The macro-average gaps over GEPA were +2.71, +7.12 and +1.27 pp for the 0.8B, 4B and 27B solvers. Expand the table below to view every result.</p></noscript>
+    <div class="macro-report">
+      <div class="chart-head"><strong id="metric-label">Macro-average accuracy</strong><span>AoR − GEPA</span></div>
+      <div id="benchmarks" aria-live="polite"></div>
+    </div>
+    <div class="data-notes">
+      <div><p>The macro-average gives each benchmark equal weight. Gaps are in percentage points (pp). These results compare full systems under different search budgets.</p>
+        <details><summary>Budget sensitivity</summary>
+          <p>Under a retrospective token cap with new test responses, the gap reversed on 4B LiveBench-Math. A paired retest for seed 42 found 108 correct answers for the full AoR checkpoint and 30 for the capped one, both out of 272. Each stage had room for just one expansion.</p>
+          <a class="small-link source" href="AoR.pdf#page=26" target="_blank" rel="noopener">Appendix J <svg aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+        </details>
+      </div>
+      <div class="table-links"><a href="AoR.pdf#page=6" class="small-link source" target="_blank" rel="noopener">Table 1 in the paper <svg aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+      <button type="button" class="small-link" id="export"><svg aria-hidden="true"><use href="#icon-download"/></svg>Download Table 1 as CSV</button></div>
+    </div>
+    <details id="all-results"><summary>All four methods and benchmark scores</summary>
+      <div id="table-scroll" tabindex="0" role="region" aria-label="Table 1, scroll horizontally on small screens">
+        <table id="results-table">
+          <caption>Table 1. Mean test accuracy across five seeds (%)</caption>
+          <thead><tr><th scope="col">Solver</th><th scope="col">Method</th><th scope="col">DeepMath</th><th scope="col">OlympiadBench</th><th scope="col">LiveBench-Math</th><th scope="col">Macro avg.</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Qwen3.5-0.8B</th><td>Initial</td><td>12.21</td><td>8.96</td><td>6.99</td><td>9.39</td></tr>
+            <tr><th scope="row">Qwen3.5-0.8B</th><td>HGM</td><td>16.31</td><td class="best">12.94</td><td>4.78</td><td>11.34</td></tr>
+            <tr><th scope="row">Qwen3.5-0.8B</th><td>GEPA</td><td>17.81</td><td>9.95</td><td>4.41</td><td>10.72</td></tr>
+            <tr class="aor-row"><th scope="row">Qwen3.5-0.8B</th><td>AoR</td><td class="best">18.88</td><td class="best">12.94</td><td class="best">8.46</td><td class="best">13.43</td></tr>
+            <tr><th scope="row">Qwen3.5-4B</th><td>Initial</td><td>62.24</td><td>35.32</td><td>5.88</td><td>34.48</td></tr>
+            <tr><th scope="row">Qwen3.5-4B</th><td>HGM</td><td>73.44</td><td>65.67</td><td>14.71</td><td>51.27</td></tr>
+            <tr><th scope="row">Qwen3.5-4B</th><td>GEPA</td><td>72.88</td><td>61.19</td><td>24.26</td><td>52.78</td></tr>
+            <tr class="aor-row"><th scope="row">Qwen3.5-4B</th><td>AoR</td><td class="best">74.06</td><td class="best">66.67</td><td class="best">38.97</td><td class="best">59.90</td></tr>
+            <tr><th scope="row">Qwen3.8-27B</th><td>Initial</td><td>80.79</td><td>57.21</td><td>14.34</td><td>50.78</td></tr>
+            <tr><th scope="row">Qwen3.8-27B</th><td>HGM</td><td>82.98</td><td>64.68</td><td>21.69</td><td>56.45</td></tr>
+            <tr><th scope="row">Qwen3.8-27B</th><td>GEPA</td><td>83.76</td><td>72.59</td><td>22.26</td><td>59.54</td></tr>
+            <tr class="aor-row"><th scope="row">Qwen3.8-27B</th><td>AoR</td><td class="best">84.15</td><td class="best">75.12</td><td class="best">23.16</td><td class="best">60.81</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </div>
+</section>
+<section id="revisits" class="revisits">
+  <div class="wrap section">
+    <div class="section-intro">
+      <h2>The value of revisiting</h2>
+      <p>In five paired OlympiadBench searches with the 0.8B solver, AoR used all 630 batches to admit new prompts. AoR and fixed breadth both scored 10.45%. A separate simulation isolates what happens when revisits enter the search.</p>
+    </div>
+    <div class="contrast">
+      <div class="prior-intro">
+        <h3>When strong prompts are rare</h3>
+        <p>Five percent of prompts come from a stronger population. Compare a narrow prior, a wider one with the correct variance, and a mixture that matches both populations.</p>
+        <fieldset class="choices" id="rules">
+          <legend>Final selection rule</legend>
+          <label><input type="radio" name="rule" value="0" checked><span>Validate shortlist</span></label>
+          <label><input type="radio" name="rule" value="1"><span>Use posterior</span></label>
+        </fieldset>
+        <p id="rule-copy" role="status"></p>
+      </div>
+      <figure class="forest">
+        <figcaption>Effect of enabling revisits on winner accuracy (pp)</figcaption>
+        <fieldset class="choices" id="blocks">
+          <legend class="sr">Select a group of 1,000 paired streams</legend>
+          <label><input type="radio" name="block" value="0" checked><span>Original streams</span></label>
+          <label><input type="radio" name="block" value="1"><span>Independent repeat</span></label>
+        </fieldset>
+        <noscript><p>When strong prompts were rare, changing from a concentrated Beta to the matching prior shifted the revisit effect from −1.69 to −0.19 pp. Recommending by the allocation posterior gave +0.92 pp.</p></noscript>
+        <div id="effects"></div>
+        <p>1,000 paired simulations per setting. Lines show 95% bootstrap intervals. Positive values favor allowing revisits.</p>
+        <a class="small-link source" href="AoR.pdf#page=29" target="_blank" rel="noopener">Inspect all distributions in Table 20 <svg aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+      </figure>
+    </div>
+    <p class="takeaway">With a matched prior, validation improved both policies. It helped the expansion-only policy more, bringing the difference close to zero.</p>
+    <details class="holdout">
+      <summary>Evidence from a larger solver</summary>
+      <p>In one paired DeepMath search with Qwen3.8-27B, AoR revisited 73 times in 288 decisions. After two rounds, its prompt solved 220 of 256 held-out problems, compared with 212 without revisits. The difference was +3.125 pp. The 95% paired interval [−0.781, 7.031] includes zero, so this single-seed check leaves the direction of the effect uncertain.</p>
+      <a class="small-link source" href="AoR.pdf#page=30" target="_blank" rel="noopener">Read the two-round analysis in Appendix M <svg aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+    </details>
+  </div>
+</section>
+</main>
+<footer id="materials">
+  <div class="wrap section">
+    <div class="resources">
+      <div>
+        <h2>Resources</h2>
+        <ul class="resource-list">
+          <li><a href="AoR.pdf" target="_blank" rel="noopener">Paper <span>PDF</span><svg aria-hidden="true"><use href="#icon-arrow"/></svg></a></li>
+          <li><a href="AoR.mp4" download>Video <span>MP4</span><svg aria-hidden="true"><use href="#icon-download"/></svg></a></li>
+          <li><a href="AoR.vtt" download>English captions <span>WebVTT</span><svg aria-hidden="true"><use href="#icon-download"/></svg></a></li>
+          <li><a href="https://github.com/GuohaoHuo/AoR" target="_blank" rel="noopener">GitHub code <span>Private</span><svg aria-hidden="true"><use href="#icon-arrow"/></svg></a></li>
+          <li><a href="https://huggingface.co/GuohaoHUO/AoR" target="_blank" rel="noopener">Hugging Face code <span>Private</span><svg aria-hidden="true"><use href="#icon-arrow"/></svg></a></li>
+          <li><a href="https://huggingface.co/datasets/GuohaoHUO/AoR" target="_blank" rel="noopener">Hugging Face dataset <span>Private</span><svg aria-hidden="true"><use href="#icon-arrow"/></svg></a></li>
+        </ul>
+      </div>
+      <div id="citation">
+        <div class="cite-title"><h2>Citation</h2><button type="button" id="copy" class="small-link"><svg aria-hidden="true"><use href="#icon-copy"/></svg><span>Copy BibTeX</span></button></div>
+        <pre><code id="bib">@unpublished{huo2026admit,
+  title = {Admit or Revisit? How Priors Shape Prompt Search},
+  author = {Huo, Guohao and Wang, Zhixing and Zhong, Yimeng and Wang, Zitong and Gao, Mingju and Liang, Sizhe and Yue, Yutao and Chen, Jintai and Tang, Hao},
+  year = {2026},
+  note = {Preprint}
+}</code></pre>
+        <span role="status" id="copy-status"></span>
+      </div>
+    </div>
+    <div class="end"><a href="#top" class="wordmark" aria-label="AoR home"><img src="aor.png" width="30" height="29" loading="lazy" alt="">AoR</a>
+    <a class="small-link" href="#top">Back to top <svg class="up" aria-hidden="true"><use href="#icon-arrow"/></svg></a></div>
+  </div>
+</footer>
+</body>
+</html>
