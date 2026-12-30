@@ -238,8 +238,8 @@
     <div class="data-notes">
       <div><p>The macro-average gives each benchmark equal weight. Gaps are in percentage points (pp). These results compare full systems under different search budgets.</p>
         <details><summary>Budget sensitivity</summary>
-          <p>Under a retrospective token cap with new test responses, the gap reversed on 4B LiveBench-Math. A paired retest for seed 42 found 108 correct answers for the full AoR checkpoint and 30 for the capped one, both out of 272. Each stage had room for just one expansion.</p>
-          <a class="small-link source" href="AoR.pdf#page=26" target="_blank" rel="noopener">Appendix J <svg aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+          <p>On 4B LiveBench-Math, AoR used 1.79 times the retrospective token cap. With capped checkpoints and fresh test responses, its 14.71 pp lead over GEPA became a 14.34 pp deficit. A paired retest for seed 42 found 108 correct answers for the full AoR checkpoint and 30 for the capped one, both out of 272. Each stage had room for just one expansion.</p>
+          <a class="small-link source" href="AoR.pdf#page=25" target="_blank" rel="noopener">Appendix J <svg aria-hidden="true"><use href="#icon-arrow"/></svg></a>
         </details>
       </div>
       <div class="table-links"><a href="AoR.pdf#page=6" class="small-link source" target="_blank" rel="noopener">Table 1 in the paper <svg aria-hidden="true"><use href="#icon-arrow"/></svg></a>
@@ -300,6 +300,12 @@
       </figure>
     </div>
     <p class="takeaway">With a matched prior, validation improved both policies. It helped the expansion-only policy more, bringing the difference close to zero.</p>
+    <details class="holdout">
+      <summary>Problem similarity and generalization</summary>
+      <p>In the five paired 0.8B OlympiadBench searches, both policies selected the same instruction within each pair. All five winners improved on validation, but only two improved on test. One prescribed a fixed answer.</p>
+      <p>Among 159,063 cross-partition pairs, no two questions matched exactly after normalization. Six test items shared high character-level similarity with development items. Excluding them from the recorded scores left both policies at 10.56% on 195 items, compared with 11.28% for the initial instruction. This check cannot rule out paraphrases or overfitting during search.</p>
+      <a class="small-link source" href="AoR.pdf#page=31" target="_blank" rel="noopener">Read the exclusion analysis in Appendix N <svg aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+    </details>
     <details class="holdout">
       <summary>Evidence from a larger solver</summary>
       <p>In one paired DeepMath search with Qwen3.8-27B, AoR revisited 73 times in 288 decisions. After two rounds, its prompt solved 220 of 256 held-out problems, compared with 212 without revisits. The difference was +3.125 pp. The 95% paired interval [−0.781, 7.031] includes zero, so this single-seed check leaves the direction of the effect uncertain.</p>
